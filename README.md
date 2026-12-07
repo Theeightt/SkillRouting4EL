@@ -1,0 +1,39 @@
+# SkillRouting4EL
+
+**State-Aware Skill Routing for Runtime Entity Linking**
+
+Given a mention and its surrounding text, SkillRouting4EL selects a Wikipedia entity. A shared *Linking State* carries the mention, evidence, candidate list and rankings. The router reads that state to decide which skill to invoke next.
+
+![Figure 1 from the paper showing the state-aware router, shared Linking State and four entity-linking skills](docs/overview.png)
+
+## The four skills
+
+| Skill | What it contributes |
+| --- | --- |
+| [SR · Conservative repair](skills/el-conservative-repair/SKILL.md) | Expands an abbreviated mention when the local context supports a specific reading. |
+| [SC · Candidate construction](skills/el-candidate-construction/SKILL.md) | Retrieves a bounded list of Wikipedia candidates from the mention and its aliases. |
+| [SE · Context evidence](skills/el-context-evidence/SKILL.md) | Extracts clues such as a role, event or relationship from the surrounding text. |
+| [SA · Agreement arbitration](skills/el-agreement-arbitration/SKILL.md) | Reranks candidates with BGE and Jina. When their first choices disagree, a judge selects from the full shortlist. |
+
+## Try the first routing round
+
+From the repository root, run the following with Python 3.10 or later and a fresh run directory. This example uses the bundled ACE2004 mentions and requires only the Python standard library.
+
+```sh
+python3 router/route.py init --input examples/ace2004/mentions.jsonl --run-dir runs/ace-demo
+python3 router/route.py plan --run-dir runs/ace-demo --round 1
+```
+
+Open `runs/ace-demo/round-1/decisions.jsonl` to see the next action and its reason for each mention. To continue, execute the requested skill on its input file, merge its outputs and plan the next round. The router guide includes the file conventions and model endpoint configuration. [Router guide](router/README.md)
+
+## Follow a mention through ACE2004
+
+Pick a `query_id` from the [input mentions](examples/ace2004/mentions.jsonl) and follow it through the [recorded run](examples/ace2004/run). Each round contains routing decisions and traces. The skill input files contain the mentions selected for that action.
+
+| Round | Files to explore |
+| --- | --- |
+| 1 · Repair | [Mention repair outputs](examples/ace2004/run/round-1/run_sr.output.jsonl) |
+| 2 · Retrieve | [Candidate lists and scores](examples/ace2004/run/round-2/run_candidate.output.jsonl) |
+| 3 · Enhance | [Context evidence](examples/ace2004/run/round-3/run_enhance.output.jsonl) |
+| 4 · Rank | [BGE rankings](examples/ace2004/run/round-4/bge.jsonl) · [Jina rankings](examples/ace2004/run/round-4/jina.jsonl) · [Disagreements](examples/ace2004/run/round-4/conflicts.jsonl) |
+| 5 · Adjudicate | [Judge decisions](examples/ace2004/run/round-5/run_arbitration.output.jsonl) · [Final predictions for all mentions](examples/ace2004/predictions.jsonl) |

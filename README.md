@@ -2,6 +2,8 @@
 
 **State-Aware Skill Routing for Runtime Entity Linking**
 
+Accepted at **AAAI 2027**.
+
 [Technical Appendix](docs/SkillRouting4EL_appendix.pdf)
 
 Given a mention and its surrounding text, SkillRouting4EL selects a Wikipedia entity. A shared *Linking State* carries the mention, evidence, candidate list and rankings. The router reads that state to decide which skill to invoke next.

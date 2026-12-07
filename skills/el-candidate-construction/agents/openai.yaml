@@ -1,0 +1,4 @@
+interface:
+  display_name: "EL Candidate Construction"
+  short_description: "Build bounded candidates with NER4EL alias lookup"
+  default_prompt: "Use $el-candidate-construction to retrieve bounded Stage 3 candidates with the default NER4EL alias lookup."

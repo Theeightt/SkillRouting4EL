@@ -1,0 +1,4 @@
+interface:
+  display_name: "EL Agreement Arbitration"
+  short_description: "Select final entities from bounded candidates"
+  default_prompt: "Use $el-agreement-arbitration to rerank candidates with BGE and Jina under the SA closed-world contract."

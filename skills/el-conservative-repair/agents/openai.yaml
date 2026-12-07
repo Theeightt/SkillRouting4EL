@@ -1,0 +1,4 @@
+interface:
+  display_name: "EL Conservative Repair"
+  short_description: "Repair mentions conservatively for SR"
+  default_prompt: "Use $el-conservative-repair to normalize mention strings under the SR contract."

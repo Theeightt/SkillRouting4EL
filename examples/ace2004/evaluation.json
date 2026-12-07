@@ -1,0 +1,10 @@
+{
+  "dataset": "ace2004",
+  "mentions": 257,
+  "predictions": 254,
+  "title_correct": 238,
+  "id_correct": 227,
+  "title_micro_f1": 93.15068493150685,
+  "title_accuracy": 92.60700389105058,
+  "prediction_sha256": "26d8ddfb3288714b596a3339fdebf6626181a97a54633a83fdfb7c2282304744"
+}

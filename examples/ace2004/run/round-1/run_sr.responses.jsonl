@@ -1,0 +1,24 @@
+{"query_id": "20000815_AFP_ARB.0071.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001015_AFP_ARB.0053.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "chtb_165.en:2", "response": "{\n  \"mention\": \"HSBC\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "chtb_165.en:6", "response": "{\n  \"mention\": \"United States\",\n  \"confidence\": 0.75\n}"}
+{"query_id": "NYT20001106.1705.018:10", "response": "{\n  \"mention\": \"Washington\",\n  \"confidence\": 0.8\n}"}
+{"query_id": "20001015_AFP_ARB.0229.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "NYT20001123.1511.006:0", "response": "{\n  \"mention\": \"ABC\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "NYT20001123.1511.006:25", "response": "{\n  \"mention\": \"CBS\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0089.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "NYT20001217.2241.016:11", "response": "{\n  \"mention\": \"JFK\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0013.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0210.en:2", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0065.en:2", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0061.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0060.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "chtb_267.en:3", "response": "{\n  \"mention\": \"US\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0217.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0030.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0184.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "NYT20001101.2212.042:10", "response": "{\n  \"mention\": \"NBC\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20000715_AFP_ARB.0072.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0072.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "20001115_AFP_ARB.0093.en:1", "response": "{\n  \"mention\": \"AFP\",\n  \"confidence\": 1.0\n}"}
+{"query_id": "APW20001001.2021.052:2", "response": "{\n  \"mention\": \"AP\",\n  \"confidence\": 1.0\n}"}

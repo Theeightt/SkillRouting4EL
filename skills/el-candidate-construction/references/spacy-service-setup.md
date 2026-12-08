@@ -1,6 +1,6 @@
 # Alias Backend Setup
 
-The review skeleton includes a lightweight `alias_spacy` script that reads a
+The repository includes a lightweight `alias_spacy` script that reads a
 JSONL entity KB directly. It does not require a running service.
 
 ## KB JSONL
@@ -30,5 +30,5 @@ This script is intentionally small. For paper-scale reproduction, replace it
 with an equivalent NER4EL or Wikipedia alias backend that writes the same
 SCtheta output schema.
 
-Use `tools/kb/build_alias_kb.py` to build `<KB_DIR>/entities.jsonl` from an
-already extracted public entity dump.
+Prepare `<KB_DIR>/entities.jsonl` in the JSONL schema shown above from your
+target entity catalog or Wikipedia dump.

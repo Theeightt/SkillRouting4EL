@@ -20,9 +20,41 @@ SKILLS = {
 }
 
 
+SKILL_INPUT_WHITELISTS = {
+    "run_sr": ("query_id", "doc_id", "mention", "context_left", "context_right"),
+    "run_enhance": ("query_id", "doc_id", "mention", "context_left", "context_right"),
+    "run_candidate": ("query_id", "doc_id", "mention", "context_left", "context_right", "meta", "router_context"),
+    "retry_candidate_original": ("query_id", "doc_id", "mention", "context_left", "context_right", "meta", "router_context"),
+    "run_reranker": (
+        "query_id", "doc_id", "mention", "context_left", "context_right",
+        "context", "original_context", "enhanced_context", "candidates", "meta", "router_context",
+    ),
+}
+
+
+def _extract_bge_top(row):
+    for choice in row.get("choices", []):
+        if isinstance(choice, dict) and choice.get("source") == "bge" and choice.get("entity_id") is not None:
+            return {
+                "entity_id": choice.get("entity_id"),
+                "title": choice.get("title"),
+                "url": choice.get("url"),
+            }
+    bge_cands = row.get("bge_candidates")
+    if isinstance(bge_cands, list) and bge_cands and isinstance(bge_cands[0], dict):
+        top = bge_cands[0]
+        if top.get("entity_id") is not None:
+            return {
+                "entity_id": top.get("entity_id"),
+                "title": top.get("title"),
+                "url": top.get("url"),
+            }
+    return None
+
+
 def adapt(action, row):
     if action == "run_sr":
-        return {key: row[key] for key in ("mention", "meta")}
+        return {key: row[key] for key in ("mention", "meta") if key in row}
     if action == "run_enhance":
         evidence = row.get("enhanced_context") or next(
             (item["text"] for item in row.get("expansions", []) if item.get("text")), "")
@@ -33,7 +65,11 @@ def adapt(action, row):
     if action in ("run_candidate", "retry_candidate_original"):
         return {"candidates": row["candidates"]}
     if action == "run_reranker" and "choices" in row:
-        return {"reranker_disagreement": row}
+        adapted = {"reranker_disagreement": row}
+        bge_top = _extract_bge_top(row)
+        if bge_top is not None:
+            adapted["bge_reranker"] = bge_top
+        return adapted
     return {"predicted_" + k: row.get(k) for k in
             ("Wikipedia_ID", "Wikipedia_title", "Wikipedia_URL")}
 
@@ -89,13 +125,9 @@ def main():
         for action, rows in plan_routes(states, decisions).items():
             if action == "run_arbitration":
                 rows = [r["reranker_disagreement"] for r in rows]
-            elif action in ("run_sr", "run_enhance"):
-                rows = [{k: r[k] for k in ("query_id", "doc_id", "mention", "context_left", "context_right")
-                         if k in r} for r in rows]
             else:
-                for r in rows:
-                    for k in ("Wikipedia_ID", "Wikipedia_URL", "Wikipedia_title", "label_id"):
-                        r.pop(k, None)
+                allowed = SKILL_INPUT_WHITELISTS[action]
+                rows = [{k: r[k] for k in allowed if k in r} for r in rows]
             write_jsonl_atomic(batch / f"{action}.input.jsonl", rows)
             print(action, SKILLS[action], len(rows))
         return

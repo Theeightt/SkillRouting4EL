@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from mention_gate import is_abbreviation_like
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any, Iterable
@@ -99,7 +100,7 @@ def initial_state(row: dict[str, Any]) -> dict[str, Any]:
             "step": 0,
             "route": [],
             "last_reason_codes": [],
-            "cost": {"llm_calls": 0, "reranker_calls": 0},
+            "cost": {"llm_calls": 0, "reranker_calls": 0, "skill_calls": 0},
         },
     })
     return state
@@ -174,6 +175,7 @@ def merge_round(
         if action in RUN_ACTIONS and stage_output is None:
             raise ValueError(f"missing {action} output for query_id: {query_id}")
         state, trace = apply_result(prior, decision, stage_output, arbitration_fallback)
+        assert_state_invariants(prior, state)
         next_states.append(state)
         traces.append(trace)
     return next_states, traces
@@ -182,31 +184,73 @@ def merge_round(
 SR_MIN_CONFIDENCE = 0.65
 
 
-def accept_sr_output(state, prior):
-    meta = state.get("meta") or {}
-    history = meta.get("sr") or []
-    if not history:
-        return
-    step = history[-1]
-    if not step.get("mention_updated"):
-        return
-    parsed = step.get("details", {}).get("parsed", {})
+def _parse_confidence(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
     try:
-        confidence = float(parsed.get("confidence"))
+        conf = float(value)
     except (TypeError, ValueError):
+        return None
+    if math.isnan(conf) or math.isinf(conf):
+        return None
+    return conf
+
+
+def accept_sr_output(state: dict[str, Any], prior: dict[str, Any]) -> None:
+    meta = state.get("meta")
+    if not isinstance(meta, dict):
         return
-    if confidence < SR_MIN_CONFIDENCE:
+    history = meta.get("sr")
+    if isinstance(history, list) and history and isinstance(history[-1], dict):
+        step = history[-1]
+        if not step.get("mention_updated"):
+            return
+        details = step.get("details") if isinstance(step.get("details"), dict) else {}
+        parsed = details.get("parsed") if isinstance(details.get("parsed"), dict) else {}
+        confidence = _parse_confidence(parsed.get("confidence"))
+        if confidence is None:
+            confidence = _parse_confidence(step.get("confidence"))
+        if confidence is None or confidence >= SR_MIN_CONFIDENCE:
+            return
         original = prior["mention"]
         rejected = dict(step, repaired_mention=original, mention_aliases=[],
                         mention_updated=False, repair_reason="low_confidence_no_update")
-        rejected["details"] = dict(step.get("details", {}),
+        rejected["details"] = dict(details,
                                    rejected_repaired_mention=state["mention"],
                                    min_confidence=SR_MIN_CONFIDENCE)
         updated_meta = dict(meta, sr=[*history[:-1], rejected])
         steps = meta.get("steps", [])
-        if steps and steps[-1] == step:
+        if isinstance(steps, list) and steps and steps[-1] == step:
             updated_meta["steps"] = [*steps[:-1], rejected]
         state.update(mention=original, meta=updated_meta)
+        return
+
+    # Flat SR meta schema: {"source_mention": ..., "mention_updated": ..., "confidence": ...}
+    if not meta.get("mention_updated"):
+        return
+    confidence = _parse_confidence(meta.get("confidence"))
+    if confidence is None or confidence >= SR_MIN_CONFIDENCE:
+        return
+    original = prior["mention"]
+    updated_meta = dict(
+        meta,
+        mention_updated=False,
+        repair_reason="low_confidence_no_update",
+        rejected_repaired_mention=state["mention"],
+        min_confidence=SR_MIN_CONFIDENCE,
+    )
+    state.update(mention=original, meta=updated_meta)
+
+
+def _prediction_in_candidates(state: dict[str, Any]) -> bool:
+    pred_id = state.get("predicted_Wikipedia_ID")
+    if pred_id is None:
+        return True
+    candidates = state.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        return False
+    allowed = {str(c.get("entity_id")) for c in candidates if isinstance(c, dict) and c.get("entity_id") is not None}
+    return str(pred_id) in allowed
 
 
 def apply_result(
@@ -234,6 +278,7 @@ def apply_result(
     if stage:
         state["attempts"][stage] = int(state["attempts"].get(stage, 0) or 0) + 1
         state["status"][stage] = "completed"
+        router["cost"]["skill_calls"] = int(router["cost"].get("skill_calls", 0) or 0) + 1
     if action == "run_sr":
         accept_sr_output(state, prior)
         state["current_mention"] = str(state.get("mention", state.get("original_mention", "")))
@@ -241,7 +286,7 @@ def apply_result(
     elif action == "skip_sr":
         state["status"]["sr"] = "skipped"
     elif action == "run_enhance":
-        pass
+        router["cost"]["llm_calls"] = int(router["cost"].get("llm_calls", 0) or 0) + 1
     elif action == "skip_enhance":
         state["status"]["enhance"] = "skipped"
     elif action in {"run_candidate", "retry_candidate_original"}:
@@ -250,13 +295,21 @@ def apply_result(
     elif action == "run_reranker":
         router["cost"]["reranker_calls"] = int(router["cost"].get("reranker_calls", 0) or 0) + 2
         if state.get("predicted_Wikipedia_ID") is not None:
+            if not _prediction_in_candidates(state):
+                raise ValueError(
+                    f"Closed-world violation in run_reranker for {state.get('query_id')}: "
+                    f"{state.get('predicted_Wikipedia_ID')!r} not in candidates"
+                )
             state["status"]["arbitration"] = "skipped"
             finish(state, "reranker_agreement")
     elif action == "run_arbitration":
         router["cost"]["llm_calls"] = int(router["cost"].get("llm_calls", 0) or 0) + 1
-        if state.get("predicted_Wikipedia_ID") is not None:
+        if state.get("predicted_Wikipedia_ID") is not None and _prediction_in_candidates(state):
             finish(state, "llm_arbitration")
         else:
+            state["predicted_Wikipedia_ID"] = None
+            state["predicted_Wikipedia_title"] = None
+            state["predicted_Wikipedia_URL"] = None
             state["status"]["arbitration"] = "failed"
             apply_arbitration_fallback(state, arbitration_fallback)
     elif action == "finish_candidate_failure":
@@ -305,10 +358,35 @@ def prediction_from_state(state: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def _extract_bge_fallback(state: dict[str, Any]) -> dict[str, Any] | None:
+    bge = state.get("bge_reranker")
+    if isinstance(bge, dict) and bge.get("entity_id") is not None:
+        return bge
+    disagreement = state.get("reranker_disagreement")
+    if isinstance(disagreement, dict):
+        for choice in disagreement.get("choices", []):
+            if isinstance(choice, dict) and choice.get("source") == "bge" and choice.get("entity_id") is not None:
+                return {
+                    "entity_id": choice.get("entity_id"),
+                    "title": choice.get("title"),
+                    "url": choice.get("url"),
+                }
+        bge_cands = disagreement.get("bge_candidates")
+        if isinstance(bge_cands, list) and bge_cands and isinstance(bge_cands[0], dict):
+            top = bge_cands[0]
+            if top.get("entity_id") is not None:
+                return {
+                    "entity_id": top.get("entity_id"),
+                    "title": top.get("title"),
+                    "url": top.get("url"),
+                }
+    return None
+
+
 def apply_arbitration_fallback(state: dict[str, Any], policy: str) -> None:
-    if policy == "bge" and isinstance(state.get("bge_reranker"), dict):
-        bge = state["bge_reranker"]
-        if bge.get("entity_id") is not None:
+    if policy == "bge":
+        bge = _extract_bge_fallback(state)
+        if bge is not None:
             state["predicted_Wikipedia_ID"] = bge.get("entity_id")
             state["predicted_Wikipedia_title"] = bge.get("title")
             state["predicted_Wikipedia_URL"] = bge.get("url")

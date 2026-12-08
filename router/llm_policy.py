@@ -15,6 +15,27 @@ INSTRUCTIONS = (
 )
 
 
+def parse_json_object(text: str) -> dict:
+    text = text.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        if start < 0:
+            raise
+        parsed, _ = json.JSONDecoder().raw_decode(text[start:])
+    if not isinstance(parsed, dict):
+        raise ValueError("Router model response is not a JSON object")
+    return parsed
+
+
 def make_llm_decision(state, round_no, settings):
     decision = make_decision(state, round_no)
     legal = legal_actions(state, {str(state["query_id"])}, 12, 2)
@@ -43,7 +64,7 @@ def make_llm_decision(state, round_no, settings):
                                      data=json.dumps(request_body).encode(), headers=headers)
     with urllib.request.urlopen(request, timeout=60) as response:
         message = json.load(response)["choices"][0]["message"]["content"]
-    action = json.loads(message)["next_action"]
+    action = parse_json_object(message).get("next_action")
     if action not in legal:
         raise ValueError(f"Illegal router action for {state['query_id']}: {action!r}")
     decision.update(policy="rules_llm", next_action=action, attempt=action_attempt(state, action),

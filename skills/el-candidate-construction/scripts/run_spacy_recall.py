@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build bounded alias candidates for the review skeleton.
+"""Build bounded alias candidates from a lightweight JSONL entity KB.
 
 This lightweight implementation preserves the SCtheta JSONL contract without
 shipping benchmark KB assets. It accepts a public or user-built KB JSONL with
 fields:
   entity_id, title, desc, aliases
 
-The full paper experiments used a larger NER4EL alias backend. Reviewers can
+The full paper experiments used a larger NER4EL alias backend. Users can
 replace this script with an equivalent backend as long as the output schema is
 unchanged.
 """

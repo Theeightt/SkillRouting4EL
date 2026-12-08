@@ -30,6 +30,19 @@ python3 router/route.py plan --run-dir runs/ace-demo --round 1
 
 Open `runs/ace-demo/round-1/decisions.jsonl` to see the next action and its reason for each mention. To continue, execute the requested skill on its input file, merge its outputs and plan the next round. The router guide includes the file conventions and model endpoint configuration. [Router guide](router/README.md)
 
+## Offline replay & tests (no GPU or API key)
+
+The core router and offline replay require only Python 3.10+ standard library (for live NER4EL candidate retrieval and BGE/Jina reranking, see [requirements.txt](requirements.txt) and [.env.example](.env.example)):
+
+```sh
+python3 router/replay.py
+python3 -m unittest discover -s tests
+```
+
+`router/replay.py` replays all five rounds of the recorded ACE2004 run, verifies every round's routing decisions, and checks the final prediction SHA256 against [evaluation.json](examples/ace2004/evaluation.json).
+
+> **Note on recorded metrics & routing policies:** [evaluation.json](examples/ace2004/evaluation.json) records the bundled deterministic three-gate replay snapshot (`title_micro_f1`: `93.15`, `title_accuracy`: `92.61`, 257 mentions), whereas Tables 2 and 6 in the paper report `93.0` Micro-F1 under the main backbone evaluation. See [Router guide](router/README.md) for how `policy.py` (deterministic three-gate), `llm_policy.py` (OpenAI-compatible LLM backbone $M$ from the paper), and `jev_policy.py` (optional TypeSafe Choice adapter) map to the paper.
+
 ## Follow a mention through ACE2004
 
 Pick a `query_id` from the [input mentions](examples/ace2004/mentions.jsonl) and follow it through the [recorded run](examples/ace2004/run). Each round contains routing decisions and traces. The skill input files contain the mentions selected for that action.
@@ -41,3 +54,7 @@ Pick a `query_id` from the [input mentions](examples/ace2004/mentions.jsonl) and
 | 3 · Enhance | [Context evidence](examples/ace2004/run/round-3/run_enhance.output.jsonl) |
 | 4 · Rank | [BGE rankings](examples/ace2004/run/round-4/bge.jsonl) · [Jina rankings](examples/ace2004/run/round-4/jina.jsonl) · [Disagreements](examples/ace2004/run/round-4/conflicts.jsonl) |
 | 5 · Adjudicate | [Judge decisions](examples/ace2004/run/round-5/run_arbitration.output.jsonl) · [Final predictions for all mentions](examples/ace2004/predictions.jsonl) |
+
+## License
+
+Released under the [MIT License](LICENSE).

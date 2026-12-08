@@ -219,8 +219,15 @@ def build_query_context_sections(
         query_context_chars,
         context_window,
     )
+    raw_original = get_text_field(row, "original_context")
+    if not raw_original:
+        raw_original = " ".join(
+            get_text_field(row, k).strip()
+            for k in ("context_left", "mention", "context_right")
+            if get_text_field(row, k).strip()
+        )
     original_context = truncate_around_mention(
-        get_text_field(row, "original_context"),
+        raw_original,
         mention,
         original_context_chars,
         context_window,

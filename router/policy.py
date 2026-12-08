@@ -14,7 +14,12 @@ STAGE_ORDER = ("sr", "candidate", "enhance", "reranker", "arbitration")
 def candidate_ambiguity(
     state: dict[str, Any], margin_threshold: float
 ) -> tuple[bool, dict[str, Any]]:
-    """Use one transparent top-2 score-margin gate, without gold fields."""
+    """Use one transparent top-2 score-margin gate, without gold fields.
+
+    Precondition: ``state['candidates']`` is evaluated in the retained retrieval
+    order produced by SC (``candidates[0]`` vs ``candidates[1]``), matching the
+    recorded ACE2004 run and SC contract. Do not re-sort candidates here.
+    """
     candidates = state.get("candidates")
     if not isinstance(candidates, list):
         candidates = []

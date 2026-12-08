@@ -51,8 +51,8 @@ If SE has already materialized evidence in Stage 2 paths for compatibility, use 
 
 ## Run dense_blink
 
-The dense BLINK backend is a supplementary backend in the paper. This anonymous
-review skeleton documents the shared schema but does not ship BLINK assets or
+The dense BLINK backend is a supplementary backend in the paper. This repository
+documents the shared schema but does not ship BLINK assets or
 the dense adapter. A replacement adapter is valid if it reads label-safe SR rows
 and writes the same SCtheta output contract.
 
@@ -65,6 +65,6 @@ and writes the same SCtheta output contract.
 
 ## Resources
 
-- `scripts/run_spacy_recall.py` - Lightweight alias candidate constructor for review setup.
+- `scripts/run_spacy_recall.py` - Lightweight alias candidate constructor for JSONL KBs.
 - `references/candidate-backends.md` - Backend dependencies, source notes, and contract details.
 - `references/spacy-service-setup.md` - spaCy/NER4EL setup notes.

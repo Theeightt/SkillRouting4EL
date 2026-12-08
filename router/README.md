@@ -25,6 +25,14 @@ Repeat plan and merge with increasing round numbers until merge reports all rows
 
 The mention-form gate selects SR. SC retrieves on the current mention and can retry on the original mention after an empty result. With two or more candidates, a top-two score gap below 0.5 or missing scores requests SE. SA runs on every nonempty shortlist. Only conflicting first choices go to the Judge. The original local context stays in the state when SE supplies auxiliary evidence.
 
+## Policy modes
+
+| Mode | Implementation | Paper correspondence |
+| --- | --- | --- |
+| `--policy rules` (default) | `policy.py` | Deterministic three-gate policy (`g_R`, `g_E`, `g_A`). Used by `examples/ace2004/run` (`"model": "jev-1.13.0"` in `policy.json` is legacy metadata; execution follows `rules`). |
+| `--policy rules --router-model ... --router-base-url ...` | `llm_policy.py` | State-aware LLM router with an OpenAI-compatible backbone `M`, matching the paper's LLM-backed routing setup. |
+| `--policy jev` | `jev_policy.py` | Optional external TypeSafe Choice adapter (not required by the paper's main setup). |
+
 ## Rules-guided model routing
 
 Configure an OpenAI-compatible chat endpoint at initialization. Set ROUTER_API_KEY in the environment if the endpoint requires authentication.

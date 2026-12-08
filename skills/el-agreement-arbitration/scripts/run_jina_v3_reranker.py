@@ -20,6 +20,10 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 from run_bge_reranker import (
     build_passage,
     exact_title_match_score,
@@ -186,8 +190,15 @@ def build_query_context_sections(
         query_context_chars,
         context_window,
     )
+    raw_original = get_text_field(row, "original_context")
+    if not raw_original:
+        raw_original = " ".join(
+            get_text_field(row, k).strip()
+            for k in ("context_left", "mention", "context_right")
+            if get_text_field(row, k).strip()
+        )
     original_context = truncate_around_mention(
-        get_text_field(row, "original_context"),
+        raw_original,
         mention,
         original_context_chars,
         context_window,

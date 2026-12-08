@@ -1,9 +1,12 @@
 """Detect mention forms eligible for conservative repair."""
+import hashlib
 import re
 from pathlib import Path
 from typing import Any
 
-DICTIONARY_PATHS = [Path("/usr/share/dict/words"), Path("/usr/share/dict/american-english")]
+# Public-domain 4-5 letter English word forms extracted from FreeBSD share/dict/web2.
+DICTIONARY_PATH = Path(__file__).resolve().parent / "data" / "english_words_4_5.txt"
+DICTIONARY_SHA256 = "0b0d5795dc2332b97e04d4240fbc938eb9537f46e3f1afc73ee7ea4a581f048a"
 KNOWN_ABBREVIATIONS = {
     "NASA", "FBI", "CIA", "NSA", "FAA", "FDA", "CDC", "EPA", "DOE", "DOD", "DHS", "USDA", "NOAA", "NHTSA", "OSHA",
     "SEC", "FTC", "FCC", "IRS", "FEMA", "UN", "U.N", "WHO", "UNESCO", "UNICEF", "WTO", "IMF", "NATO", "EU", "OPEC",
@@ -16,23 +19,30 @@ KNOWN_ABBREVIATIONS = {
 _WORD_FORMS: set[str] | None = None
 
 
-def load_word_forms() -> set[str]:
+def load_word_forms(dictionary_path: Path | None = None, expected_sha256: str | None = DICTIONARY_SHA256) -> set[str]:
     global _WORD_FORMS
-    if _WORD_FORMS is not None:
+    if dictionary_path is None and _WORD_FORMS is not None:
         return _WORD_FORMS
+    path = dictionary_path or DICTIONARY_PATH
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Required SR mention-gate dictionary not found: {path}"
+        )
+    raw = path.read_bytes()
+    if expected_sha256 is not None:
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != expected_sha256:
+            raise ValueError(
+                f"SR mention-gate dictionary SHA256 mismatch for {path}: "
+                f"expected {expected_sha256}, got {actual}"
+            )
     forms: set[str] = set()
-    for path in DICTIONARY_PATHS:
-        if not path.exists():
-            continue
-        try:
-            with path.open("r", encoding="utf-8", errors="ignore") as handle:
-                for line in handle:
-                    word = line.strip()
-                    if word and re.fullmatch(r"[A-Za-z][A-Za-z'-]*", word):
-                        forms.add(word)
-        except OSError:
-            continue
-    _WORD_FORMS = forms
+    for line in raw.decode("utf-8").splitlines():
+        word = line.strip()
+        if word and re.fullmatch(r"[A-Za-z][A-Za-z'-]*", word):
+            forms.add(word)
+    if dictionary_path is None:
+        _WORD_FORMS = forms
     return forms
 
 

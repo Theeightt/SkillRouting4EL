@@ -6,11 +6,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
 
 from run_bge_reranker import wiki_url
 
@@ -227,7 +231,7 @@ def post_json(url: str, body: dict[str, Any], timeout: int, api_key: str = "") -
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {auth_token}"},
         method="POST",
     )
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler())
     try:
         with opener.open(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))

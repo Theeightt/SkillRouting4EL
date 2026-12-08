@@ -17,7 +17,7 @@ combines inverse rank with normalized log page views. The default budget is 10.
 ## theta=alias_spacy
 
 - Script: `scripts/run_spacy_recall.py`.
-- Review skeleton resource: `<KB_DIR>/entities.jsonl` with `entity_id`, `title`, `desc`, and `aliases`.
+- Lightweight resource: `<KB_DIR>/entities.jsonl` with `entity_id`, `title`, `desc`, and `aliases`.
 - Full paper resource: an equivalent NER4EL alias table and page-statistics backend.
 - Role in paper: optional lightweight alias backend.
 - Scoring: context-agnostic candidate prior from alias and page statistics.
@@ -25,7 +25,7 @@ combines inverse rank with normalized log page views. The default budget is 10.
 ## theta=dense_blink
 
 - Role in paper: supplementary dense backend for robustness comparison.
-- Status in this review skeleton: documented as an interchangeable backend, but not bundled.
+- Status in this repository: documented as an interchangeable backend, but not bundled.
 - Required behavior for replacements: read label-safe SR rows and write the shared Stage 3 schema.
 
 ## Audit Fields

@@ -1,0 +1,29 @@
+# SkillRouting4EL
+
+> State-Aware Skill Routing for Runtime Entity Linking (AAAI 2027). Organizes entity linking into four independent, typed skills (SR, SC, SE, SA) coordinated by a lightweight state-aware router over a shared Linking State.
+
+## Core Documentation
+- [README.md](README.md): Project overview, AAAI 2027 benchmark results, quickstart, external resource links (datasets, NER4EL KB, BGE/Jina rerankers), and citation.
+- [AGENTS.md](AGENTS.md): Machine-oriented guide for coding agents (repo map, contracts, invariants, live runbook).
+- [router/README.md](router/README.md): CLI usage (`init`, `plan`, `merge`), policy modes (`rules`, `llm_policy`, `jev_policy`), and round conventions.
+- [docs/SkillRouting4EL_appendix.pdf](docs/SkillRouting4EL_appendix.pdf): Technical appendix for the AAAI 2027 paper.
+
+## Router & Verification
+- [router/route.py](router/route.py): Batch router CLI (`init`, `plan`, `merge`) with per-action input whitelists.
+- [router/router_core.py](router/router_core.py): Linking State transitions, SR 0.65 confidence gate, BGE fallback, closed-world & invariant enforcement, cost accounting.
+- [router/policy.py](router/policy.py): Deterministic three-gate routing policy (`g_R`, `g_E`, `g_A`).
+- [router/mention_gate.py](router/mention_gate.py): Acronym/abbreviation gate with SHA256-verified wordlist (`router/data/english_words_4_5.txt`).
+- [router/llm_policy.py](router/llm_policy.py): OpenAI-compatible LLM router policy.
+- [router/jev_policy.py](router/jev_policy.py): Optional TypeSafe Choice router adapter.
+- [router/replay.py](router/replay.py): Zero-dependency offline replay and SHA256 verifier for `examples/ace2004/run`.
+- [tests/test_router.py](tests/test_router.py): Standard-library unit tests.
+
+## Independent Skills
+- [skills/el-conservative-repair/SKILL.md](skills/el-conservative-repair/SKILL.md): SR — Conservative mention repair for abbreviated/clipped mentions.
+- [skills/el-candidate-construction/SKILL.md](skills/el-candidate-construction/SKILL.md): SC — Candidate retrieval (`apply_candidates.py` for NER4EL, `run_spacy_recall.py` for JSONL KB).
+- [skills/el-context-evidence/SKILL.md](skills/el-context-evidence/SKILL.md): SE — Discriminative local context evidence extraction.
+- [skills/el-agreement-arbitration/SKILL.md](skills/el-agreement-arbitration/SKILL.md): SA — Dual reranking (BGE-reranker-v2-m3 + Jina-reranker-v3) and closed-world LLM arbitration.
+
+## Recorded Example
+- [examples/ace2004/mentions.jsonl](examples/ace2004/mentions.jsonl): 257 input mentions from ACE2004.
+- [examples/ace2004/evaluation.json](examples/ace2004/evaluation.json): Evaluation summary and expected prediction SHA256.

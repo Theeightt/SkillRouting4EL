@@ -6,7 +6,6 @@
 - [README.md](README.md): Project overview, AAAI 2027 benchmark results, quickstart, external resource links (datasets, NER4EL KB, BGE/Jina rerankers), and citation.
 - [AGENTS.md](AGENTS.md): Machine-oriented guide for coding agents (repo map, contracts, invariants, live runbook).
 - [router/README.md](router/README.md): CLI usage (`init`, `plan`, `merge`), policy modes (`rules`, `llm_policy`, `jev_policy`), and round conventions.
-- [docs/SkillRouting4EL_appendix.pdf](docs/SkillRouting4EL_appendix.pdf): Technical appendix for the AAAI 2027 paper.
 
 ## Router & Verification
 - [router/route.py](router/route.py): Batch router CLI (`init`, `plan`, `merge`) with per-action input whitelists.

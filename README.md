@@ -4,12 +4,11 @@
 
 **State-Aware Skill Routing for Runtime Entity Linking**
 
-[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-blue?style=flat-square)](docs/SkillRouting4EL_appendix.pdf)
+[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-blue?style=flat-square)](#benchmark-results-aaai-2027)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 [![Agent Guide](https://img.shields.io/badge/Agent--First-AGENTS.md-6E56CF?style=flat-square)](AGENTS.md)
 
-[Technical Appendix](docs/SkillRouting4EL_appendix.pdf) ·
 [Agent Guide (`AGENTS.md`)](AGENTS.md) ·
 [LLM Index (`llms.txt`)](llms.txt) ·
 [Quickstart](#quickstart) ·

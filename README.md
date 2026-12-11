@@ -126,17 +126,6 @@ Large datasets, KB tables, and model weights are not bundled in Git. Use the lin
 
 ---
 
-## Citation & License
-
-If you find **SkillRouting4EL** helpful, please cite our AAAI 2027 paper (see also [CITATION.cff](CITATION.cff)):
-
-```bibtex
-@inproceedings{zhang2027skillrouting4el,
-  title     = {SkillRouting4EL: State-Aware Skill Routing for Runtime Entity Linking},
-  author    = {Zhang, Lingyu and others},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
-  year      = {2027}
-}
-```
+## License
 
 Released under the [MIT License](LICENSE).

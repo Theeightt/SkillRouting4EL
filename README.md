@@ -50,7 +50,7 @@ The router reads three state-derived signals — **mention deficiency** (`g_R`),
 | Skill | Paper Unit | Responsibility | Implementation |
 | --- | :---: | --- | --- |
 | **Conservative Repair** | `SR` | Expands abbreviated/clipped mentions when local context supports it (`conf ≥ 0.65`). | [`skills/el-conservative-repair`](skills/el-conservative-repair/SKILL.md) |
-| **Candidate Construction** | `SC` | Retrieves bounded Wikipedia candidates (`|N| ≤ 10`) from NER4EL or JSONL KB; retries `original_mention` on empty recall. | [`skills/el-candidate-construction`](skills/el-candidate-construction/SKILL.md) |
+| **Candidate Construction** | `SC` | Retrieves bounded Wikipedia candidates (`\|N\| ≤ 10`) from NER4EL or JSONL KB; retries `original_mention` on empty recall. | [`skills/el-candidate-construction`](skills/el-candidate-construction/SKILL.md) |
 | **Context Evidence** | `SE` | Extracts concise disambiguation clues (roles, events, dates) when `ΔC < 0.5`. | [`skills/el-context-evidence`](skills/el-context-evidence/SKILL.md) |
 | **Agreement Arbitration** | `SA` | Dual reranks with `BGE-reranker-v2-m3` and `Jina-reranker-v3`; invokes LLM Judge only on rank-1 conflict (with BGE top-1 fallback). | [`skills/el-agreement-arbitration`](skills/el-agreement-arbitration/SKILL.md) |
 

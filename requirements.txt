@@ -1,0 +1,11 @@
+# Core router (router/) and offline replay require only Python >= 3.10 standard library.
+# Install the optional packages below when running live candidate retrieval or neural rerankers:
+
+# Candidate construction (NER4EL pickle tables)
+numpy>=1.24,<3
+
+# Dual rerankers in skills/el-agreement-arbitration/scripts/
+torch>=2.1
+transformers>=4.44
+FlagEmbedding>=1.2
+einops>=0.7

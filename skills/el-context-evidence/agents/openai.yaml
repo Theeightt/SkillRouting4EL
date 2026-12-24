@@ -1,0 +1,4 @@
+interface:
+  display_name: "EL Context Evidence"
+  short_description: "Generate candidate-blind evidence for SE"
+  default_prompt: "Use $el-context-evidence to create short context evidence while keeping candidates and labels hidden."
